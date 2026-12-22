@@ -67,7 +67,7 @@ def test_cli_creates_masked_report_and_change_map(tmp_path, capsys):
         assert rendered.mode == "RGBA"
         assert rendered.getpixel((9, 3))[3] == 220
         assert rendered.getpixel((14, 3))[3] == 0
-    assert json.loads(capsys.readouterr().out)["schema_version"] == "1.1"
+    assert json.loads(capsys.readouterr().out)["schema_version"] == "1.2"
 
 
 def test_cli_rejects_same_path_for_report_and_change_map(tmp_path, capsys):

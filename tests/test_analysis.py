@@ -116,7 +116,7 @@ def test_all_invalid_mask_is_rejected(tmp_path):
     save_image(after, pixels)
     save_image(mask_path, np.zeros((16, 16), dtype=np.uint8), mode="L")
 
-    with pytest.raises(AnalysisError, match="excludes every pixel"):
+    with pytest.raises(AnalysisError, match="No valid pixels remain"):
         assess_images(before, after, valid_mask_path=mask_path)
 
 
