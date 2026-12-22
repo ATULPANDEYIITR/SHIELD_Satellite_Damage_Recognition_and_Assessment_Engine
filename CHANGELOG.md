@@ -20,13 +20,15 @@ All notable project changes are recorded here. The project is currently in its i
 - Geospatial tests for CRS, transforms, band selection, masks, and GeoTIFF output.
 - CMake C++17 build diagnostic.
 - Base and GeoTIFF-enabled Docker images running as a non-root user.
-- GitHub Actions for four Python versions, GeoTIFF tests, native build, container builds, and backup tag.
+- GitHub Actions for Python, GeoTIFF tests, native build, container builds, and backup tag.
 - Automated dependency vulnerability audit and Bandit source security checks.
 - Dependabot weekly updates for Python packages, GitHub Actions, and Docker images.
+- Pillow upgrade to the security-fixed 13.x line; minimum supported Python version is now 3.11.
 
 ### Verification
 - GitHub Actions run 51087403870 passed all eight jobs, including Python 3.10-3.13, GeoTIFF tests, C++17, both Docker images, and backup-tag verification.
 - Rasterio-enabled suite passed 26 tests.
+- Security audit identified Pillow 12.3.0 advisories and initiated an upgrade to Pillow 13.0.0; clean audit verification is pending.
 - The annotated backup-before-agent tag points to original initialization commit 04c2c96bc0323e3e90cf2f9e7b0d400884c0061b.
 
 ### Known limitations

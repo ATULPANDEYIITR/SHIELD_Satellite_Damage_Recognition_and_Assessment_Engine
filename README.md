@@ -22,11 +22,13 @@ SHIELD is a local, reproducible baseline for comparing pre-event and post-event 
 
 ## Requirements
 
-- Python 3.10 or newer.
+- Python 3.11 or newer.
 - pip.
 - Optional: Rasterio for GeoTIFF reading and writing.
 - Optional: CMake 3.20+ and a C++17 compiler for the native build diagnostic.
 - Optional: Docker for containerized runs.
+
+Python 3.10 is no longer supported because the security-updated Pillow 13 line requires Python 3.11 or newer.
 
 ## Install
 
@@ -116,17 +118,17 @@ Install development dependencies and run:
     pytest
     python -m compileall -q src tests
 
-For the GeoTIFF tests, install the geo extra. CI installs Rasterio in a separate geospatial job and tests CRS alignment, transform mismatch rejection, band selection, masks, and georeferenced output.
+For GeoTIFF tests, install the geo extra. CI installs Rasterio in a separate geospatial job and tests CRS alignment, transform mismatch rejection, band selection, masks, and georeferenced output.
 
 ## Security checks
 
 Run the source security and dependency checks locally with:
 
     python -m pip install pip-audit bandit
-    pip-audit
+    pip-audit --skip-editable
     bandit -r src -ll
 
-GitHub Actions runs both checks against the application and optional GeoTIFF dependencies. Dependabot is configured for weekly updates to Python packages, GitHub Actions, and the Docker base image. Review dependency update pull requests and keep CI green before merging them.
+The editable local SHIELD package is skipped by pip-audit; its installed third-party dependencies are still audited. GitHub Actions runs both checks against the application and optional GeoTIFF dependencies. Dependabot is configured for weekly updates to Python packages, GitHub Actions, and the Docker base image. Review dependency update pull requests and keep CI green before merging them.
 
 ## Native build diagnostic
 

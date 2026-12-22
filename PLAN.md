@@ -20,7 +20,8 @@ Deliver a reproducible, local tool for preliminary change screening between co-r
 - [x] Add repeatable CI for linting, tests, README quickstart, geospatial tests, security audits, native build, and container builds.
 - [x] Add a non-root Docker execution configuration for base and GeoTIFF-enabled images.
 - [x] Verify fresh GitHub checkouts can install and run the README quickstart.
-- [x] Obtain successful hosted CI runs on the committed code branch.
+- [x] Upgrade Pillow to a security-fixed release and align the supported Python versions.
+- [ ] Verify dependency and source security audit jobs pass on the committed branch.
 - [x] Preserve the original repository state on backup-before-agent branch and annotated tag.
 - [ ] Implement windowed/streaming processing for very large satellite scenes.
 - [ ] Perform a real-world evaluation against labelled imagery before making any damage-recognition claims.
@@ -31,12 +32,13 @@ Deliver a reproducible, local tool for preliminary change screening between co-r
 1. **Core assessment:** deterministic RGB difference, input checks, global and tile metrics. Completed.
 2. **Quality controls:** unit tests, CLI validation, bounded tile output, atomic report writing. Completed.
 3. **Usability:** valid-pixel masking, coverage reporting, transparent PNG quicklook, and GeoTIFF output. Completed and CI-verified.
-4. **Build and delivery:** Python packaging, CMake diagnostic, base and GeoTIFF Docker builds, CI, README quickstart, backup tag, dependency and source security checks. CI-verification of security checks is pending.
+4. **Build and delivery:** Python packaging, CMake diagnostic, base and GeoTIFF Docker builds, CI, README quickstart, backup tag, dependency and source security checks. Security audit verification pending.
 5. **Release readiness:** windowed large-scene processing, labelled-data evaluation, and a version release tag after validation. Not complete.
 
 ## Decisions
 
 - Python is the primary analysis implementation because the image-processing path depends on Pillow and NumPy.
+- Python 3.11 is the minimum supported version because the security-fixed Pillow 13 release no longer supports Python 3.10.
 - The existing C++ project is retained as a C++17 build diagnostic, not presented as a second analysis engine.
 - Inputs must have equal dimensions and be co-registered. This baseline does not silently resample or align images.
 - White/non-zero valid-mask pixels are included; black pixels are excluded. The tool does not create masks automatically.

@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.10", "3.11", "3.12", "3.13"]
+        python-version: ["3.11", "3.12", "3.13"]
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -78,8 +78,8 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -e ".[dev,geo]" pip-audit bandit
-      - name: Audit installed Python dependencies
-        run: pip-audit
+      - name: Audit third-party Python dependencies
+        run: pip-audit --skip-editable
       - name: Run Bandit source security checks
         run: bandit -r src -ll
 
