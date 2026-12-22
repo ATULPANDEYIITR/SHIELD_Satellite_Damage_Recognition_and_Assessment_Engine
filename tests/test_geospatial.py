@@ -3,8 +3,6 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-rasterio = pytest.importorskip("rasterio")
-from_origin = rasterio.transform.from_origin
 from shield.analysis import (
     AnalysisConfig,
     AnalysisError,
@@ -12,6 +10,8 @@ from shield.analysis import (
     save_change_map,
 )
 
+rasterio = pytest.importorskip("rasterio")
+from_origin = rasterio.transform.from_origin
 
 
 CRS = "EPSG:32644"

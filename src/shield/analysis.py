@@ -271,12 +271,15 @@ def _compare(
             "Do not mix GeoTIFF and ordinary image inputs. Both images must carry "
             "matching geospatial metadata or both must be non-geospatial images."
         )
-    if before_geo is not None and after_geo is not None:
-        if before_geo.crs != after_geo.crs or before_geo.transform != after_geo.transform:
-            raise AnalysisError(
-                "GeoTIFF inputs must use the same CRS and pixel transform. "
-                "Reproject and align them before running SHIELD."
-            )
+    if (
+        before_geo is not None
+        and after_geo is not None
+        and (before_geo.crs != after_geo.crs or before_geo.transform != after_geo.transform)
+    ):
+        raise AnalysisError(
+            "GeoTIFF inputs must use the same CRS and pixel transform. "
+            "Reproject and align them before running SHIELD."
+        )
 
     mask_path = Path(valid_mask_path) if valid_mask_path is not None else None
     user_mask, mask_geo = _load_valid_mask(mask_path, before.shape[:2])
