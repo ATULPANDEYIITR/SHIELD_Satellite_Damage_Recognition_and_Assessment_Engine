@@ -4,9 +4,14 @@ import numpy as np
 import pytest
 
 rasterio = pytest.importorskip("rasterio")
-from rasterio.transform import from_origin
+from_origin = rasterio.transform.from_origin
+from shield.analysis import (
+    AnalysisConfig,
+    AnalysisError,
+    assess_images,
+    save_change_map,
+)
 
-from shield.analysis import AnalysisConfig, AnalysisError, assess_images, save_change_map
 
 
 CRS = "EPSG:32644"

@@ -82,7 +82,7 @@ def _require_rasterio() -> Any:
     except ImportError as exc:
         raise AnalysisError(
             "GeoTIFF support requires Rasterio. Install it with: "
-            "python -m pip install -e ".[geo]""
+            "python -m pip install -e '.[geo]'"
         ) from exc
     return rasterio
 
