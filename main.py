@@ -1,10 +1,6 @@
-"""
-SHIELD_Satellite_Damage_Recognition_and_Assessment_Engine
-"""
+"""Compatibility entry point for SHIELD."""
 
-def main():
-    print("Project initialized successfully.")
-
+from shield.cli import main
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
