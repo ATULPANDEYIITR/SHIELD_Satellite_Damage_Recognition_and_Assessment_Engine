@@ -36,6 +36,13 @@ jobs:
         run: pytest
       - name: Compile Python sources
         run: python -m compileall -q src tests
+      - name: README quickstart smoke test
+        run: |
+          mkdir -p sample reports
+          python -c "from PIL import Image, ImageDraw; before=Image.new('RGB',(32,32),(0,0,0)); after=before.copy(); ImageDraw.Draw(after).rectangle((8,8,23,23),fill=(255,255,255)); before.save('sample/before.png'); after.save('sample/after.png'); Image.new('L',(32,32),255).save('sample/valid-mask.png')"
+          python -m shield assess --before sample/before.png --after sample/after.png --valid-mask sample/valid-mask.png --output reports/assessment.json --change-map reports/change-map.png
+          python -c "import json; report=json.load(open('reports/assessment.json',encoding='utf-8')); assert report['summary']['changed_pixels'] > 0; assert report['summary']['valid_coverage_percent'] == 100.0"
+          python -c "from pathlib import Path; assert Path('reports/change-map.png').is_file()"
 
   native:
     name: C++17 build

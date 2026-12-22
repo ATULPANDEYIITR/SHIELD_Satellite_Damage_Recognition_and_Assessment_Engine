@@ -2,47 +2,41 @@
 
 ## Current status
 
-The implementation is committed to the default branch and the corrected hosted CI run is green. The current code has a tested, deterministic image-change screening baseline and a Docker build. It is not a validated semantic damage-recognition system or a published deployment.
+The original state is preserved by branch backup-before-agent at commit 04c2c96bc0323e3e90cf2f9e7b0d400884c0061b. The current main branch has a working, tested image-change screening baseline. A follow-on feature adds valid-pixel masking and transparent PNG overlays; hosted verification for this change is pending.
 
 ## Completed
 
-- Confirmed the connected GitHub identity is ATULPANDEYIITR.
 - Confirmed admin, push, and pull permissions on the repository.
 - Confirmed default branch main and that it is not protected.
-- Read the README, root source files, CMake configuration, ignore rules, commit history, branch list, issues, and pull requests.
-- Found no existing CI workflow, tests, issues, or pull requests.
-- Added the Python change-screening package, CLI, validation, JSON output, unit tests, packaging configuration, and CMake build diagnostic.
-- Added the README, changelog, implementation plan, Dockerfile, environment template, ignore updates, and CI workflow.
-- Corrected a Ruff import finding in the CLI and updated the CI actions to current major releases.
-- Verified hosted CI run 51079868856: success on commit b82414a882867038ea8d5354887bacf3710946e5.
-- Verified 12 tests passed in each Python matrix job (3.10, 3.11, 3.12, and 3.13).
-- Verified Ruff lint and Python compilation across the Python matrix.
-- Verified the C++17 configure/build/version smoke test.
-- Verified the Docker image build.
+- Inspected source files, configuration, history, issues, pull requests, and workflows.
+- Added Python image-change screening, CLI validation, JSON output, unit tests, packaging, C++17 diagnostic, Docker, README, CI, changelog, plan, and progress log.
+- Corrected Ruff import warning and updated workflow actions.
+- Verified hosted CI run 51079868856 on commit b82414a: four Python versions passed with 12 tests each; lint, compilation, C++ build, and Docker build passed.
+- Created and verified backup-before-agent branch at the exact original commit SHA. This is a branch, not a Git tag.
+- Added optional valid-pixel mask support: non-zero grayscale pixels are analyzed and black pixels excluded.
+- Added valid coverage, excluded-pixel counts, valid-aware tile rates, empty-tile status, and input-mask validation.
+- Added atomic transparent PNG change-map output.
+- Added CLI path collision validation and tests for mask and overlay behavior.
 
 ## Commits
 
-- Original default-branch commit preserved as SHA 04c2c96bc0323e3e90cf2f9e7b0d400884c0061b.
-- d6283d2467a3651fa99dd4954367997f7b4b29ef - feat: implement satellite image change assessment.
-- 2043c028268ddf050a6cb3ea8bae4881902f2ec9 - docs: add setup guide and CI delivery pipeline.
-- b82414a882867038ea8d5354887bacf3710946e5 - fix: correct lint import and refresh CI actions.
-- Hosted CI verification record: run 51079868856, conclusion success.
-- Final progress/plan record: pending.
+- Original commit: 04c2c96bc0323e3e90cf2f9e7b0d400884c0061b.
+- d6283d2467a3651fa99dd4954367997f7b4b29ef - initial image assessment implementation.
+- 2043c028268ddf050a6cb3ea8bae4881902f2ec9 - docs and CI.
+- b82414a882867038ea8d5354887bacf3710946e5 - lint correction and CI action update.
+- 84f3d8aef6577f33bea1694b54d71a7ab521e8ec - record successful CI verification.
+- Current valid-mask and PNG overlay feature commit: pending.
 
-## CI history
+## Verification
 
-The first run (51079596718) failed at Ruff lint because Sequence was imported from typing. Tests were skipped after that lint failure. The issue was fixed by importing Sequence from collections.abc. The corrected run (51079868856) passed all six jobs: four Python versions, C++17, and Docker image build.
+- CI run 51079868856 passed all six jobs: Python 3.10, 3.11, 3.12, 3.13, C++17, and Docker.
+- 12 tests passed per Python version on the previous verified code.
+- CI for current mask/overlay code and README quickstart is pending.
 
-## Decisions
+## Outstanding
 
-- Python/Pillow/NumPy provide the supported image comparison pipeline.
-- The existing C++ target is a build diagnostic only.
-- Image dimensions must match after EXIF orientation; registration is a preprocessing responsibility.
-- No credentials or external services are required by the application.
-- No deployment was made because no deployment target or registry was configured. The Docker image was built in CI but not published.
-
-## Blockers and pending work
-
-- The GitHub API interface does not expose a tag-creation operation, so backup-before-agent and a release tag could not be created. The original commit SHA above remains recorded.
-- A local git clone attempt failed because the runtime could not resolve github.com; a separate local fresh-clone and README-only verification could not be performed. The successful hosted workflow did check out the exact pushed commit and ran its installation, test, build, and container steps.
-- No labelled satellite dataset or field-verified ground truth was supplied. Real-world damage-classification validation remains outside this release.
+- The GitHub connector does not provide Git tag or release creation. The backup branch is a safe recovery pointer but not a replacement for the requested tag.
+- No separate local clone was run in this runtime; hosted CI performs a fresh checkout and will verify the documented CLI quickstart.
+- No labelled imagery or field-verified ground truth was supplied. SHIELD is not validated as structural damage recognition.
+- Native GeoTIFF / CRS / transform support is not implemented; the current overlay PNG is not georeferenced.
+- No deployment or image publication was made because there is no configured deployment target or registry. No external costs were incurred.

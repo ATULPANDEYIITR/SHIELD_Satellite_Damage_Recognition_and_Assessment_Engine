@@ -4,11 +4,16 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from shield.analysis import AnalysisConfig, AnalysisError, assess_images
+from shield.analysis import (
+    AnalysisConfig,
+    AnalysisError,
+    assess_images,
+    save_change_map,
+)
 
 
-def save_image(path, pixels: np.ndarray) -> None:
-    Image.fromarray(pixels.astype(np.uint8)).save(path)
+def save_image(path, pixels: np.ndarray, mode: str | None = None) -> None:
+    Image.fromarray(pixels.astype(np.uint8), mode=mode).save(path)
 
 
 def test_identical_images_report_no_change(tmp_path):
@@ -74,3 +79,114 @@ def test_tile_count_limit_prevents_unbounded_output(tmp_path):
     save_image(after, pixels)
     with pytest.raises(AnalysisError, match="10,000 tiles"):
         assess_images(before, after, AnalysisConfig(tile_size=16))
+
+
+def test_valid_mask_excludes_clouded_or_invalid_pixels(tmp_path):
+    before_pixels = np.zeros((16, 16, 3), dtype=np.uint8)
+    after_pixels = before_pixels.copy()
+    after_pixels[:, 8:, :] = 255
+    valid_mask = np.zeros((16, 16), dtype=np.uint8)
+    valid_mask[:, :8] = 255
+    before, after, mask_path = (
+        tmp_path / "before.png",
+        tmp_path / "after.png",
+        tmp_path / "valid.png",
+    )
+    save_image(before, before_pixels)
+    save_image(after, after_pixels)
+    save_image(mask_path, valid_mask, mode="L")
+
+    result = assess_images(before, after, valid_mask_path=mask_path)
+
+    assert result["summary"]["changed_pixels"] == 0
+    assert result["summary"]["valid_pixels"] == 128
+    assert result["summary"]["excluded_pixels"] == 128
+    assert result["summary"]["valid_coverage_percent"] == 50.0
+    assert result["settings"]["valid_mask_used"] is True
+
+
+def test_all_invalid_mask_is_rejected(tmp_path):
+    pixels = np.zeros((16, 16, 3), dtype=np.uint8)
+    before, after, mask_path = (
+        tmp_path / "before.png",
+        tmp_path / "after.png",
+        tmp_path / "mask.png",
+    )
+    save_image(before, pixels)
+    save_image(after, pixels)
+    save_image(mask_path, np.zeros((16, 16), dtype=np.uint8), mode="L")
+
+    with pytest.raises(AnalysisError, match="excludes every pixel"):
+        assess_images(before, after, valid_mask_path=mask_path)
+
+
+def test_mask_dimension_mismatch_is_rejected(tmp_path):
+    pixels = np.zeros((16, 16, 3), dtype=np.uint8)
+    before, after, mask_path = (
+        tmp_path / "before.png",
+        tmp_path / "after.png",
+        tmp_path / "mask.png",
+    )
+    save_image(before, pixels)
+    save_image(after, pixels)
+    save_image(mask_path, np.ones((15, 16), dtype=np.uint8) * 255, mode="L")
+
+    with pytest.raises(AnalysisError, match="same dimensions"):
+        assess_images(before, after, valid_mask_path=mask_path)
+
+
+def test_empty_tile_is_marked_without_valid_pixels(tmp_path):
+    pixels_before = np.zeros((32, 32, 3), dtype=np.uint8)
+    pixels_after = pixels_before.copy()
+    pixels_after[:] = 255
+    mask = np.zeros((32, 32), dtype=np.uint8)
+    mask[:16, :16] = 255
+    before, after, mask_path = (
+        tmp_path / "before.png",
+        tmp_path / "after.png",
+        tmp_path / "mask.png",
+    )
+    save_image(before, pixels_before)
+    save_image(after, pixels_after)
+    save_image(mask_path, mask, mode="L")
+
+    result = assess_images(
+        before,
+        after,
+        AnalysisConfig(tile_size=16),
+        valid_mask_path=mask_path,
+    )
+
+    assert result["tiles"][0]["screening_level"] == "high_change"
+    assert result["tiles"][1]["screening_level"] == "no_valid_pixels"
+    assert result["tiles"][1]["changed_fraction"] is None
+
+
+def test_change_map_is_transparent_except_for_changed_pixels(tmp_path):
+    before_pixels = np.zeros((16, 16, 3), dtype=np.uint8)
+    after_pixels = before_pixels.copy()
+    after_pixels[4:12, 4:12, :] = 255
+    before, after, output = (
+        tmp_path / "before.png",
+        tmp_path / "after.png",
+        tmp_path / "change.png",
+    )
+    save_image(before, before_pixels)
+    save_image(after, after_pixels)
+
+    save_change_map(before, after, output)
+
+    with Image.open(output) as result:
+        assert result.mode == "RGBA"
+        assert result.getpixel((6, 6)) == (255, 48, 32, 220)
+        assert result.getpixel((0, 0)) == (0, 0, 0, 0)
+
+
+def test_change_map_cannot_overwrite_an_input(tmp_path):
+    pixels = np.zeros((16, 16, 3), dtype=np.uint8)
+    before, after = tmp_path / "before.png", tmp_path / "after.png"
+    save_image(before, pixels)
+    save_image(after, pixels)
+
+    with pytest.raises(AnalysisError, match="must not overwrite"):
+        save_change_map(before, after, before)
