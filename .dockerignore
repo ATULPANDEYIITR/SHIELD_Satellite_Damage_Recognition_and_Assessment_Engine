@@ -1,0 +1,16 @@
+.git
+.github
+.venv
+venv
+__pycache__
+.pytest_cache
+.coverage
+htmlcov
+build
+cmake-build-*
+dist
+*.log
+.env
+.env.*
+!.env.example
+tests
