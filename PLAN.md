@@ -19,18 +19,18 @@ Deliver a reproducible, local tool for preliminary change screening between co-r
 - [x] Add a non-root Docker execution configuration.
 - [x] Verify a fresh GitHub checkout can install and run the README quickstart.
 - [x] Obtain successful hosted CI runs on the committed code branch.
-- [x] Preserve the original repository state on backup-before-agent branch.
-- [ ] Verify annotated backup tag creation by the guarded CI job.
+- [x] Preserve the original repository state on backup-before-agent branch and annotated tag.
 - [ ] Perform a real-world evaluation against labelled imagery before making any damage-recognition claims.
 - [ ] Implement GeoTIFF/CRS/transform-aware input and output before claiming native geospatial workflows.
+- [ ] Create a version release tag after geospatial support and labelled-data evaluation are complete.
 
 ## Prioritized milestones
 
 1. **Core assessment:** deterministic RGB difference, input checks, global and tile metrics. Completed.
 2. **Quality controls:** unit tests, CLI validation, bounded tile output, atomic report writing. Completed.
 3. **Usability:** valid-pixel masking, coverage reporting, transparent change-map quicklook. Completed and CI-verified.
-4. **Build and delivery:** Python packaging, CMake diagnostic, container definition, CI workflow, and README quickstart. Completed and CI-verified.
-5. **Release readiness:** annotated backup tag, labelled-data evaluation, geospatial raster support, and an actual release tag after validation. Not complete.
+4. **Build and delivery:** Python packaging, CMake diagnostic, container definition, CI workflow, README quickstart, and original-state backup tag. Completed and CI-verified.
+5. **Release readiness:** labelled-data evaluation, geospatial raster support, and a version release tag after validation. Not complete.
 
 ## Decisions
 
@@ -44,4 +44,4 @@ Deliver a reproducible, local tool for preliminary change screening between co-r
 
 ## Release constraints
 
-The backup branch preserves the exact original commit. A separate CI job creates an annotated backup tag at that same commit only after all verification jobs pass on main. A version release tag will be held until the product has documented geospatial support and a representative, labelled-data evaluation.
+The branch and annotated backup tag both preserve original commit 04c2c96bc0323e3e90cf2f9e7b0d400884c0061b. The backup tag is created after all CI verification jobs pass on main. A version release tag will be held until the product has documented geospatial support and a representative, labelled-data evaluation.
