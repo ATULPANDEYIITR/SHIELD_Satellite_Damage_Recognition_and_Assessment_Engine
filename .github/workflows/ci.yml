@@ -63,6 +63,26 @@ jobs:
       - name: Run complete test suite with Rasterio
         run: pytest
 
+  security:
+    name: Dependency and source security audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install application and audit tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev,geo]" pip-audit bandit
+      - name: Audit installed Python dependencies
+        run: pip-audit
+      - name: Run Bandit source security checks
+        run: bandit -r src -ll
+
   native:
     name: C++17 build
     runs-on: ubuntu-latest
@@ -92,7 +112,7 @@ jobs:
   backup-tag:
     name: Preserve original state with backup tag
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [python, geospatial, native, container]
+    needs: [python, geospatial, security, native, container]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

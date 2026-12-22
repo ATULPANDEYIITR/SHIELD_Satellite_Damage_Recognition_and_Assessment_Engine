@@ -118,6 +118,16 @@ Install development dependencies and run:
 
 For the GeoTIFF tests, install the geo extra. CI installs Rasterio in a separate geospatial job and tests CRS alignment, transform mismatch rejection, band selection, masks, and georeferenced output.
 
+## Security checks
+
+Run the source security and dependency checks locally with:
+
+    python -m pip install pip-audit bandit
+    pip-audit
+    bandit -r src -ll
+
+GitHub Actions runs both checks against the application and optional GeoTIFF dependencies. Dependabot is configured for weekly updates to Python packages, GitHub Actions, and the Docker base image. Review dependency update pull requests and keep CI green before merging them.
+
 ## Native build diagnostic
 
 The C++ target checks that the repository's native build configuration compiles. It is not the image-analysis implementation. The Python package is the supported assessment engine.
@@ -170,6 +180,7 @@ SHIELD has no required environment variables, API keys, accounts, or external se
 - A user-supplied valid mask can exclude selected areas, but SHIELD does not automatically detect clouds, shadows, or no-data areas outside source GeoTIFF masks.
 - This version does not perform image registration, automated cloud masking, orthorectification, object detection, building segmentation, or semantic damage classification.
 - The GeoTIFF mode compares a selected three-band RGB composite; it is not a multispectral feature model.
+- The current analysis loads the selected scene arrays into memory. Very large scenes may require external cropping or subdivision; windowed streaming analysis is not yet implemented.
 - Seasonal changes, vegetation, illumination, shadows, sensor differences, and compression artifacts can look like damage.
 - No model has been trained or validated against field observations in this repository.
 - Review source imagery and supporting evidence before taking action. Do not use the output as the sole basis for emergency response, safety, insurance, or engineering decisions.

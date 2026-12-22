@@ -11,19 +11,27 @@ All notable project changes are recorded here. The project is currently in its i
 - Optional valid-pixel mask for excluding manually identified cloud, shadow, and no-data areas.
 - Valid-coverage-aware global and per-tile report metrics.
 - Optional transparent PNG change overlay.
+- Optional GeoTIFF input and output with CRS/pixel-transform checks.
+- Configurable 1-based RGB band selection and shared source-value scaling.
+- Source NoData handling and georeferenced GeoTIFF change-mask output.
 - JSON report output with atomic file replacement.
 - Python package and command-line interface.
-- 20 unit and CLI tests for image comparison, masking, PNG output, validation, and report writing.
+- Unit and CLI tests for image comparison, masking, PNG output, validation, and report writing.
+- Geospatial tests for CRS, transforms, band selection, masks, and GeoTIFF output.
 - CMake C++17 build diagnostic.
-- Docker image definition and GitHub Actions CI workflow.
-- Automated README quickstart verification and guarded annotated backup tag creation.
+- Base and GeoTIFF-enabled Docker images running as a non-root user.
+- GitHub Actions for four Python versions, GeoTIFF tests, native build, container builds, and backup tag.
+- Automated dependency vulnerability audit and Bandit source security checks.
+- Dependabot weekly updates for Python packages, GitHub Actions, and Docker images.
 
 ### Verification
-- GitHub Actions run 51085422941 passed all seven jobs, including all four supported Python versions, C++17 build, Docker image build, and backup tag creation.
+- GitHub Actions run 51087403870 passed all eight jobs, including Python 3.10-3.13, GeoTIFF tests, C++17, both Docker images, and backup-tag verification.
+- Rasterio-enabled suite passed 26 tests.
 - The annotated backup-before-agent tag points to original initialization commit 04c2c96bc0323e3e90cf2f9e7b0d400884c0061b.
 
 ### Known limitations
-- No trained model, building detector, semantic damage classes, automated image registration, automated cloud mask, or geospatial output.
-- The PNG change overlay is not georeferenced.
+- No trained model, building detector, semantic damage classes, automated image registration, or automated cloud mask.
+- Analysis currently loads full input arrays into memory; very large scenes need windowed streaming support.
+- PNG change overlays are not georeferenced; GeoTIFF masks preserve CRS and pixel transforms.
 - Screening bands are heuristic image-change indicators and are not calibrated damage probabilities.
 - A version release tag and real-world labelled-data evaluation remain outstanding.
