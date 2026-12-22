@@ -12,6 +12,7 @@ dependencies = ["numpy>=1.24,<3", "Pillow>=10,<13"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8,<10", "ruff>=0.6,<1"]
+geo = ["rasterio>=1.4,<2"]
 
 [project.scripts]
 shield = "shield.cli:main"

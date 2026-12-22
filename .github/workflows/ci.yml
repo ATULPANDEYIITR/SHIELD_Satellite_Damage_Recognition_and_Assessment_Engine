@@ -44,6 +44,25 @@ jobs:
           python -c "import json; report=json.load(open('reports/assessment.json',encoding='utf-8')); assert report['summary']['changed_pixels'] > 0; assert report['summary']['valid_coverage_percent'] == 100.0"
           python -c "from pathlib import Path; assert Path('reports/change-map.png').is_file()"
 
+  geospatial:
+    name: GeoTIFF support
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install geospatial dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev,geo]"
+      - name: Run complete test suite with Rasterio
+        run: pytest
+
   native:
     name: C++17 build
     runs-on: ubuntu-latest
@@ -59,19 +78,21 @@ jobs:
         run: ./build/shield_cpp --version
 
   container:
-    name: Docker image build
+    name: Docker image builds
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
-      - name: Build container image
+      - name: Build base container image
         run: docker build --tag shield:ci .
+      - name: Build GeoTIFF-enabled container image
+        run: docker build --build-arg SHIELD_EXTRAS=geo --tag shield:geo-ci .
 
   backup-tag:
     name: Preserve original state with backup tag
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [python, native, container]
+    needs: [python, geospatial, native, container]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

@@ -69,20 +69,41 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--version", action="version", version=f"SHIELD {__version__}")
     commands = parser.add_subparsers(dest="command", required=True)
     assess = commands.add_parser("assess", help="compare two co-registered images")
-    assess.add_argument("--before", required=True, type=Path, help="pre-event image")
-    assess.add_argument("--after", required=True, type=Path, help="post-event image")
+    assess.add_argument("--before", required=True, type=Path, help="pre-event image or GeoTIFF")
+    assess.add_argument("--after", required=True, type=Path, help="post-event image or GeoTIFF")
     assess.add_argument("--valid-mask", type=Path, help="optional mask: non-zero pixels are analyzed")
     assess.add_argument("--output", type=Path, help="optional JSON report destination")
-    assess.add_argument("--change-map", type=Path, help="optional transparent PNG of changed pixels")
+    assess.add_argument(
+        "--change-map",
+        type=Path,
+        help="optional transparent PNG or georeferenced GeoTIFF change map",
+    )
     assess.add_argument("--threshold", type=int, default=30, help="RGB difference threshold, 1-255")
     assess.add_argument("--tile-size", type=int, default=256, help="tile size in pixels, 16-4096")
+    assess.add_argument(
+        "--input-max",
+        type=float,
+        help="GeoTIFF value mapped to 255; default is the sample-type maximum",
+    )
+    assess.add_argument(
+        "--bands",
+        nargs=3,
+        type=int,
+        metavar=("RED", "GREEN", "BLUE"),
+        help="optional 1-based GeoTIFF band indexes for the RGB composite",
+    )
     return parser
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
-        config = AnalysisConfig(pixel_threshold=args.threshold, tile_size=args.tile_size)
+        config = AnalysisConfig(
+            pixel_threshold=args.threshold,
+            tile_size=args.tile_size,
+            input_max_value=args.input_max,
+            rgb_bands=tuple(args.bands) if args.bands else None,
+        )
         _validate_output_paths(args)
         result = assess_images(
             args.before,

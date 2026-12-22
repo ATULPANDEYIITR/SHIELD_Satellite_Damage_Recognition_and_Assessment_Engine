@@ -7,7 +7,12 @@ WORKDIR /opt/shield
 COPY pyproject.toml README.md ./
 COPY src ./src
 
-RUN python -m pip install --no-cache-dir . \
+ARG SHIELD_EXTRAS=""
+RUN if [ -n "${SHIELD_EXTRAS}" ]; then \
+        python -m pip install --no-cache-dir ".[${SHIELD_EXTRAS}]"; \
+    else \
+        python -m pip install --no-cache-dir .; \
+    fi \
     && useradd --create-home --uid 10001 shield
 
 WORKDIR /data
