@@ -237,8 +237,10 @@ def assess_images(
         ),
         "limitations": [
             "Inputs must be accurately co-registered and depict the same area.",
-            "A supplied valid mask is only as reliable as the process that created it; "
-            "SHIELD does not automatically detect clouds, shadows, or no-data areas.",
+            (
+                "A supplied valid mask is only as reliable as the process that created it; "
+                "SHIELD does not automatically detect clouds, shadows, or no-data areas."
+            ),
             "Lighting, season, sensor, resolution, clouds, shadows, and compression can create false change signals.",
             "This baseline does not identify buildings, classify damage types, register images, or use a trained ML model.",
             "Screening levels are heuristic change bands, not calibrated damage probabilities or engineering assessments.",
@@ -284,7 +286,7 @@ def save_change_map(
             delete=False,
         ) as temporary:
             temporary_name = temporary.name
-        Image.fromarray(overlay, mode="RGBA").save(temporary_name, format="PNG")
+        Image.fromarray(overlay).save(temporary_name, format="PNG")
         os.replace(temporary_name, destination)
     except (OSError, ValueError) as exc:
         if temporary_name:
