@@ -16,18 +16,18 @@ Deliver a reproducible, local tool for preliminary change screening between co-r
 - [x] Document installation, usage, limitations, configuration, and troubleshooting.
 - [x] Add a repeatable CI workflow for linting, Python tests, native build, and container build.
 - [x] Add a non-root Docker execution configuration.
-- [ ] Obtain a successful hosted CI run on the committed branch.
-- [ ] Verify a fresh clone by following only README instructions.
+- [x] Obtain a successful hosted CI run on the committed branch.
+- [ ] Verify a separate fresh clone by following only README instructions.
 - [ ] Create backup and release tags when a Git tag-creation operation is available.
 - [ ] Perform a real-world evaluation against labelled imagery before making any damage-recognition claims.
 
 ## Prioritized milestones
 
 1. **Core assessment:** deterministic RGB difference, input checks, global and tile metrics. Completed in the initial implementation commit.
-2. **Quality controls:** unit tests, CLI validation, bounded tile output, atomic report writing. Test suite added; execution is pending hosted CI.
-3. **Build and delivery:** Python packaging, CMake diagnostic, container definition, CI workflow. Configuration added; hosted results are pending.
+2. **Quality controls:** unit tests, CLI validation, bounded tile output, atomic report writing. Completed; 12 tests pass in the hosted matrix.
+3. **Build and delivery:** Python packaging, CMake diagnostic, container definition, CI workflow. Completed and verified by hosted CI.
 4. **Documentation and handoff:** setup, usage, architecture, limitations, changelog, and progress log. Completed.
-5. **Release readiness:** fresh-clone verification, green CI, release tag, and representative labelled-data evaluation. Not yet complete.
+5. **Release readiness:** separate fresh-clone verification, backup/release tags, and representative labelled-data evaluation. Not yet complete.
 
 ## Decisions
 
@@ -39,4 +39,4 @@ Deliver a reproducible, local tool for preliminary change screening between co-r
 
 ## Verification constraints
 
-The connected GitHub integration can read and write repository objects, but it does not provide a local shell, clone, or Git tag-creation operation. A local clone attempt also failed because this runtime could not resolve github.com. A hosted GitHub Actions run is therefore the available route for build and test execution. These constraints are recorded rather than treating unexecuted checks as passed.
+The connected GitHub integration can read and write repository objects, but it does not provide a local shell, clone, or Git tag-creation operation. A local clone attempt also failed because this runtime could not resolve github.com. GitHub Actions checked out the committed repository and successfully installed, linted, tested, compiled, built, and containerized the project. These constraints are recorded rather than treating separate local or release checks as passed.
