@@ -17,19 +17,20 @@ Deliver a reproducible, local tool for preliminary change screening between co-r
 - [x] Document installation, usage, limitations, configuration, and troubleshooting.
 - [x] Add repeatable CI for linting, tests, README quickstart, native build, and container build.
 - [x] Add a non-root Docker execution configuration.
-- [x] Obtain a successful hosted CI run on the committed branch.
+- [x] Verify a fresh GitHub checkout can install and run the README quickstart.
+- [x] Obtain successful hosted CI runs on the committed code branch.
 - [x] Preserve the original repository state on backup-before-agent branch.
-- [ ] Create actual backup and release Git tags when a tag-creation operation is available.
+- [ ] Verify annotated backup tag creation by the guarded CI job.
 - [ ] Perform a real-world evaluation against labelled imagery before making any damage-recognition claims.
-- [ ] Implement geospatial GeoTIFF handling and CRS/transform verification before claiming native geospatial workflows.
+- [ ] Implement GeoTIFF/CRS/transform-aware input and output before claiming native geospatial workflows.
 
 ## Prioritized milestones
 
 1. **Core assessment:** deterministic RGB difference, input checks, global and tile metrics. Completed.
 2. **Quality controls:** unit tests, CLI validation, bounded tile output, atomic report writing. Completed.
-3. **Usability:** valid-pixel masking, coverage reporting, transparent change-map quicklook. Implemented in current change; CI verification pending.
-4. **Build and delivery:** Python packaging, CMake diagnostic, container definition, CI workflow. Completed and verified by hosted CI.
-5. **Release readiness:** Git tags, labelled-data evaluation, and geospatial raster support. Not complete.
+3. **Usability:** valid-pixel masking, coverage reporting, transparent change-map quicklook. Completed and CI-verified.
+4. **Build and delivery:** Python packaging, CMake diagnostic, container definition, CI workflow, and README quickstart. Completed and CI-verified.
+5. **Release readiness:** annotated backup tag, labelled-data evaluation, geospatial raster support, and an actual release tag after validation. Not complete.
 
 ## Decisions
 
@@ -41,6 +42,6 @@ Deliver a reproducible, local tool for preliminary change screening between co-r
 - The assessment bands are heuristic change bands. No probability or structural-damage label is emitted.
 - No cloud deployment target, registry, credentials, or paid service was configured; no external deployment or cost was initiated.
 
-## Verification constraints
+## Release constraints
 
-The connected GitHub integration can read and write repository objects and branches, but it does not expose a Git tag or GitHub Release creation operation. A recoverable backup branch was created at the original commit. GitHub Actions checks out the committed repository and is used for installation, test, build, quickstart, and container verification. No labelled satellite dataset was supplied.
+The backup branch preserves the exact original commit. A separate CI job creates an annotated backup tag at that same commit only after all verification jobs pass on main. A version release tag will be held until the product has documented geospatial support and a representative, labelled-data evaluation.

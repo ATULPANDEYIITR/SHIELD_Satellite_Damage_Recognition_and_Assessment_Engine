@@ -67,3 +67,30 @@ jobs:
         uses: actions/checkout@v7
       - name: Build container image
         run: docker build --tag shield:ci .
+
+  backup-tag:
+    name: Preserve original state with backup tag
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [python, native, container]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Check out full history
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Create backup tag at the original commit
+        env:
+          ORIGINAL_COMMIT: 04c2c96bc0323e3e90cf2f9e7b0d400884c0061b
+        run: |
+          git cat-file -e "${ORIGINAL_COMMIT}^{commit}"
+          if git ls-remote --exit-code --tags origin refs/tags/backup-before-agent >/dev/null 2>&1; then
+            echo "Backup tag already exists; leaving it unchanged."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag -a backup-before-agent "${ORIGINAL_COMMIT}" -m "Backup before autonomous repository improvements"
+            git push origin refs/tags/backup-before-agent
+          fi
