@@ -2,7 +2,7 @@
 
 ## Current status
 
-Implementation and repository documentation have been committed to the default branch. Hosted CI and fresh-clone verification are not yet confirmed. Do not treat the repository as release-complete until the outstanding checks in PLAN.md are closed.
+Implementation and repository documentation are committed to the default branch. Hosted CI has been triggered; the first run found one lint issue, which is being corrected in a follow-up commit. Release readiness is pending a green rerun and fresh-clone verification.
 
 ## Completed
 
@@ -13,12 +13,18 @@ Implementation and repository documentation have been committed to the default b
 - Found no existing CI workflow, tests, issues, or pull requests.
 - Added the Python change-screening package, CLI, validation, JSON output, unit tests, packaging configuration, and CMake build diagnostic.
 - Added the README, changelog, implementation plan, Dockerfile, environment template, ignore updates, and CI workflow.
+- Confirmed the hosted C++17 configure, build, and smoke-test steps passed in the first CI run.
 
 ## Commits
 
 - Original default-branch commit preserved as SHA 04c2c96bc0323e3e90cf2f9e7b0d400884c0061b.
 - d6283d2467a3651fa99dd4954367997f7b4b29ef - feat: implement satellite image change assessment.
-- Documentation and CI commit: pending.
+- 2043c028268ddf050a6cb3ea8bae4881902f2ec9 - docs: add setup guide and CI delivery pipeline.
+- Lint correction and CI action update: pending.
+
+## CI observations
+
+The first hosted run is 51079596718. Package installation succeeded on Python 3.10, 3.11, 3.12, and 3.13. The Python jobs reported Ruff UP035 because Sequence was imported from typing; the import is corrected to collections.abc in the pending fix. Tests were skipped in those jobs because lint runs first. The C++17 job passed. The Docker build was still running at the time of this update.
 
 ## Decisions
 
@@ -32,5 +38,5 @@ Implementation and repository documentation have been committed to the default b
 
 - The GitHub API interface does not expose a tag-creation operation, so backup-before-agent and a release tag could not be created. The original commit SHA above remains recorded.
 - A local git clone attempt failed because the runtime could not resolve github.com; local dependency installation, baseline execution, and fresh-clone verification were not possible.
-- Hosted CI has been configured but its execution/result must be checked after the workflow is committed.
+- The hosted CI correction and complete rerun must pass before declaring CI green.
 - No labelled satellite dataset or field-verified ground truth was supplied. Real-world damage-classification validation remains outside this release.

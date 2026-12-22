@@ -7,8 +7,8 @@ import json
 import os
 import sys
 import tempfile
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Sequence
 
 from shield import __version__
 from shield.analysis import AnalysisConfig, AnalysisError, assess_images
