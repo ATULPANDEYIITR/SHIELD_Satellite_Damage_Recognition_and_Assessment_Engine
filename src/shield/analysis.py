@@ -365,6 +365,27 @@ def _tile_results(
     return results
 
 
+def _channel_diagnostics(
+    before: np.ndarray,
+    after: np.ndarray,
+    valid_mask: np.ndarray,
+) -> dict[str, dict[str, float | int]]:
+    """Summarize RGB channel differences over pixels included in the assessment."""
+    diagnostics: dict[str, dict[str, float | int]] = {}
+    for channel_index, channel_name in enumerate(("red", "green", "blue")):
+        channel_difference = np.abs(
+            before[:, :, channel_index].astype(np.int16)
+            - after[:, :, channel_index].astype(np.int16)
+        )
+        values = channel_difference[valid_mask]
+        diagnostics[channel_name] = {
+            "mean_absolute_difference": round(float(np.mean(values, dtype=np.float64)), 4),
+            "p95_absolute_difference": round(float(np.percentile(values, 95)), 4),
+            "max_absolute_difference": int(np.max(values)),
+        }
+    return diagnostics
+
+
 def assess_images(
     before_path: str | Path,
     after_path: str | Path,
@@ -403,7 +424,7 @@ def assess_images(
         }
 
     return {
-        "schema_version": "1.2",
+        "schema_version": "1.3",
         "engine": "SHIELD",
         "assessment_type": "pre_post_image_change_screening",
         "method": "mean_absolute_rgb_pixel_difference",
@@ -440,6 +461,9 @@ def assess_images(
             ),
             "p95_pixel_difference_fraction": round(
                 float(np.percentile(valid_differences, 95)) / 255.0, 6
+            ),
+            "channel_diagnostics": _channel_diagnostics(
+                comparison.before, comparison.after, comparison.valid_mask
             ),
         },
         "tiles": _tile_results(
