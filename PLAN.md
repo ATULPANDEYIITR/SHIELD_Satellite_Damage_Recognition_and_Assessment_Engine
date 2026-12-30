@@ -9,6 +9,7 @@ Deliver a reproducible, local tool for preliminary change screening between co-r
 - [x] Provide an installable Python package and command-line entry point.
 - [x] Load supported raster images safely, apply EXIF orientation, and validate dimensions.
 - [x] Calculate global pixel-change metrics and bounded tile summaries.
+- [x] Report per-channel RGB difference diagnostics globally and within each valid-pixel tile.
 - [x] Support optional valid-pixel masks and report coverage-adjusted metrics.
 - [x] Produce an optional transparent PNG quicklook of detected changes.
 - [x] Validate command-line settings and reject unsafe input/output path collisions.
@@ -21,7 +22,8 @@ Deliver a reproducible, local tool for preliminary change screening between co-r
 - [x] Add a non-root Docker execution configuration for base and GeoTIFF-enabled images.
 - [x] Verify fresh GitHub checkouts can install and run the README quickstart.
 - [x] Upgrade Pillow to a security-fixed release and align the supported Python versions.
-- [ ] Verify dependency and source security audit jobs pass on the committed branch.
+- [ ] Verify dependency and source security audit jobs pass on the development branch with only the documented, temporary Pillow advisory exception.
+- [ ] Upgrade to a verified Pillow 13.1.0-or-newer patched release and remove the temporary audit exception.
 - [x] Preserve the original repository state on backup-before-agent branch and annotated tag.
 - [ ] Implement windowed/streaming processing for very large satellite scenes.
 - [ ] Perform a real-world evaluation against labelled imagery before making any damage-recognition claims.
@@ -31,7 +33,7 @@ Deliver a reproducible, local tool for preliminary change screening between co-r
 
 1. **Core assessment:** deterministic RGB difference, input checks, global and tile metrics. Completed.
 2. **Quality controls:** unit tests, CLI validation, bounded tile output, atomic report writing. Completed.
-3. **Usability:** valid-pixel masking, coverage reporting, transparent PNG quicklook, and GeoTIFF output. Completed and CI-verified.
+3. **Usability:** valid-pixel masking, coverage reporting, transparent PNG quicklook, GeoTIFF output, and global/tile per-channel RGB diagnostics. Development-branch CI verification pending.
 4. **Build and delivery:** Python packaging, CMake diagnostic, base and GeoTIFF Docker builds, CI, README quickstart, backup tag, dependency and source security checks. Security audit verification pending.
 5. **Release readiness:** windowed large-scene processing, labelled-data evaluation, and a version release tag after validation. Not complete.
 

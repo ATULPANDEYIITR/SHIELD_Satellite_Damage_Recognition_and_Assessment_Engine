@@ -160,6 +160,14 @@ def test_empty_tile_is_marked_without_valid_pixels(tmp_path):
     assert result["tiles"][0]["screening_level"] == "high_change"
     assert result["tiles"][1]["screening_level"] == "no_valid_pixels"
     assert result["tiles"][1]["changed_fraction"] is None
+    assert result["tiles"][1]["channel_diagnostics"] == {
+        channel: {
+            "mean_absolute_difference": None,
+            "p95_absolute_difference": None,
+            "max_absolute_difference": None,
+        }
+        for channel in ("red", "green", "blue")
+    }
 
 
 def test_change_map_is_transparent_except_for_changed_pixels(tmp_path):
@@ -190,3 +198,60 @@ def test_change_map_cannot_overwrite_an_input(tmp_path):
 
     with pytest.raises(AnalysisError, match="must not overwrite"):
         save_change_map(before, after, before)
+
+
+
+def test_channel_diagnostics_are_computed_only_from_valid_pixels(tmp_path):
+    before_pixels = np.zeros((8, 8, 3), dtype=np.uint8)
+    after_pixels = before_pixels.copy()
+    after_pixels[:, :4, 0] = 255
+    after_pixels[:, 4:, 1] = 255
+    valid_mask = np.zeros((8, 8), dtype=np.uint8)
+    valid_mask[:, :4] = 255
+    before, after, mask_path = (
+        tmp_path / "before.png",
+        tmp_path / "after.png",
+        tmp_path / "valid.png",
+    )
+    save_image(before, before_pixels)
+    save_image(after, after_pixels)
+    save_image(mask_path, valid_mask, mode="L")
+
+    result = assess_images(before, after, valid_mask_path=mask_path)
+    channels = result["summary"]["channel_diagnostics"]
+
+    assert result["schema_version"] == "1.4"
+    assert channels["red"] == {
+        "mean_absolute_difference": 255.0,
+        "p95_absolute_difference": 255.0,
+        "max_absolute_difference": 255,
+    }
+    assert channels["green"] == {
+        "mean_absolute_difference": 0.0,
+        "p95_absolute_difference": 0.0,
+        "max_absolute_difference": 0,
+    }
+    assert channels["blue"] == channels["green"]
+
+
+
+def test_tile_channel_diagnostics_localize_rgb_change(tmp_path):
+    before_pixels = np.zeros((16, 32, 3), dtype=np.uint8)
+    after_pixels = before_pixels.copy()
+    after_pixels[:, :16, 0] = 200
+    after_pixels[:, 16:, 1] = 100
+    before, after = tmp_path / "before.png", tmp_path / "after.png"
+    save_image(before, before_pixels)
+    save_image(after, after_pixels)
+
+    result = assess_images(
+        before,
+        after,
+        AnalysisConfig(pixel_threshold=30, tile_size=16),
+    )
+    left, right = result["tiles"]
+
+    assert left["channel_diagnostics"]["red"]["mean_absolute_difference"] == 200.0
+    assert left["channel_diagnostics"]["green"]["mean_absolute_difference"] == 0.0
+    assert right["channel_diagnostics"]["red"]["mean_absolute_difference"] == 0.0
+    assert right["channel_diagnostics"]["green"]["mean_absolute_difference"] == 100.0

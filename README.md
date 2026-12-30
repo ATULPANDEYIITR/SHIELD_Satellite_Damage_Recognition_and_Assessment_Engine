@@ -15,6 +15,7 @@ SHIELD is a local, reproducible baseline for comparing pre-event and post-event 
 - Count changed pixels using a configurable threshold.
 - Exclude cloud, shadow, or no-data areas using optional user-supplied valid-pixel masks.
 - Summarize change percentage globally and by fixed-size image tiles, with valid coverage per tile.
+- Report per-channel RGB mean, 95th-percentile, and maximum absolute differences over valid pixels, globally and for each analysis tile.
 - Generate a transparent PNG layer or a georeferenced single-band GeoTIFF change mask.
 - Write a machine-readable JSON report atomically.
 - Reject unreadable images, mismatched dimensions or geospatial grids, invalid settings, empty masks, and unsafe output-path collisions.
@@ -106,7 +107,7 @@ GeoTIFF output is a single-band Byte raster on the post-event image grid. Values
 
 A PNG or GeoTIFF mask must have the same dimensions as the input images. A grayscale pixel value greater than zero means include the pixel; black pixels are ignored. Use a separately prepared mask to exclude clouds, shadows, water, image borders, or other no-data regions. SHIELD does not generate or validate mask quality automatically.
 
-The report includes analyzed pixels, excluded pixels, total pixels, valid coverage percentage, and per-tile valid coverage. Tile change percentages use valid pixels as the denominator. A tile with no valid pixels is marked no_valid_pixels instead of reporting a misleading zero change.
+The report includes analyzed pixels, excluded pixels, total pixels, valid coverage percentage, per-tile valid coverage, and per-channel RGB difference diagnostics. Each channel reports mean, 95th-percentile, and maximum absolute difference over the valid-pixel set, both globally and within each tile. Tiles with no valid pixels return null channel statistics rather than misleading zero values. Tile change percentages use valid pixels as the denominator. A tile with no valid pixels is marked no_valid_pixels instead of reporting a misleading zero change.
 
 A pixel is counted as changed when its mean absolute RGB channel difference is greater than or equal to the configured threshold. The global and tile screening bands are: under 1% (no change detected), 1-5% (low), 5-20% (moderate), and 20% or more (high). These are triage bands, not validated damage classes.
 
@@ -129,6 +130,8 @@ Run the source security and dependency checks locally with:
     bandit -r src -ll
 
 The editable local SHIELD package is skipped by pip-audit; its installed third-party dependencies are still audited. GitHub Actions runs both checks against the application and optional GeoTIFF dependencies. Dependabot is configured for weekly updates to Python packages, GitHub Actions, and the Docker base image. Review dependency update pull requests and keep CI green before merging them.
+
+**Temporary, narrowly scoped exception (30 December 2026):** The audit command excludes only `CVE-2026-137940` while Pillow 13.0.0 remains the newest available release. The advisory affects Pillow's `ImageMath` integer divide and modulo operators; SHIELD does not import or call `PIL.ImageMath`. No patched Pillow release is currently published. This exception is a documented risk decision, not a claim that Pillow 13.0.0 is fixed. All other dependency findings continue to fail the audit. Remove `--ignore-vuln CVE-2026-137940`, upgrade the dependency constraint to `Pillow>=13.1.0,<14`, and rerun the full test and audit suites as soon as the upstream patched release is published and verified.
 
 ## Native build diagnostic
 

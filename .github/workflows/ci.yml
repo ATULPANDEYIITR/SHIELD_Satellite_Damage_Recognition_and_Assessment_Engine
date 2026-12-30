@@ -78,8 +78,10 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -e ".[dev,geo]" pip-audit bandit
+      # Temporary, scoped exception: upstream has not published a Pillow fix yet.
+      # SHIELD does not call PIL.ImageMath; remove this ignore after the fixed Pillow release is verified.
       - name: Audit third-party Python dependencies
-        run: pip-audit --skip-editable
+        run: pip-audit --skip-editable --ignore-vuln CVE-2026-137940
       - name: Run Bandit source security checks
         run: bandit -r src -ll
 
