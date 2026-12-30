@@ -2,7 +2,7 @@
 
 ## Current status
 
-The original repository state is preserved by both backup-before-agent branch and annotated tag, each pointing to original commit 04c2c96bc0323e3e90cf2f9e7b0d400884c0061b. SHIELD supports ordinary images and optional GeoTIFF screening with valid masks, tile metrics, PNG quicklooks, and georeferenced GeoTIFF change masks. On 30 December 2026, the audit identified CVE-2026-137940 in Pillow 13.0.0. The advisory has no published patched release yet; the reported flaw is in ImageMath integer divide/modulo operations, which SHIELD does not call. The audit now excludes only this specific advisory temporarily while retaining all other dependency checks and Bandit. Remove the exception when a patched Pillow release is available.
+The original repository state is preserved by both backup-before-agent branch and annotated tag, each pointing to original commit 04c2c96bc0323e3e90cf2f9e7b0d400884c0061b. SHIELD supports ordinary images and optional GeoTIFF screening with valid masks, tile metrics, PNG quicklooks, georeferenced GeoTIFF change masks, and per-channel RGB diagnostics in report schema 1.3. On 30 December 2026, the audit identified CVE-2026-137940 in Pillow 13.0.0. The advisory has no published patched release yet; the reported flaw is in ImageMath integer divide/modulo operations, which SHIELD does not call. The audit now excludes only this specific advisory temporarily while retaining all other dependency checks and Bandit. Remove the exception when a patched Pillow release is available.
 
 ## Completed
 
@@ -10,6 +10,7 @@ The original repository state is preserved by both backup-before-agent branch an
 - Inspected source files, configuration, history, issues, pull requests, and workflows.
 - Added installable Python package, image-change screening, JSON reports, CLI, input validation, atomic output, and generated-image tests.
 - Added optional valid-pixel masks, coverage-adjusted metrics, transparent PNG overlays, and output-path protections.
+- Added valid-pixel-aware red, green, and blue mean, 95th-percentile, and maximum absolute difference diagnostics, with report schema 1.3 and unit/CLI coverage.
 - Added optional Rasterio GeoTIFF handling, CRS/transform verification, RGB-band selection, source NoData masks, and georeferenced change-mask output.
 - Added complete README setup, usage, troubleshooting, security, and known-limit documentation.
 - Added non-root Docker builds for the base and GeoTIFF-enabled variants.
@@ -36,14 +37,15 @@ The original repository state is preserved by both backup-before-agent branch an
 - a852e5c3f186ef3f21fdcb202a836175106c2d63 - update report-schema and mask test expectations.
 - d7f2c47fdfab4415e28ade097934930f4516a741 - dependency audit and Dependabot configuration.
 - Security-audit exception for CVE-2026-137940: implemented on feat/security-audit-and-channel-diagnostics; hosted verification pending.
+- e2527e686c23c7bb2daa4420280860a72408175b - per-channel RGB change diagnostics and report schema 1.3.
 - Pillow 13.1.0+ upgrade and exception removal: pending upstream patched release.
 
 ## Verification
 
 - Run 51087403870 passed all eight jobs: four Python versions, GeoTIFF support, C++17, Docker builds, and backup tag.
 - Rasterio-enabled job passed 26 tests.
-- Run 51088693236: Python, GeoTIFF, C++17, and Docker jobs passed. The security audit failed on CVE-2026-137940 in Pillow 13.0.0; the local editable distribution was correctly skipped. A temporary ignore for this one advisory is being added; hosted verification on the development branch is pending.
-- Standard Python jobs had passed lint, tests, compile, and README quickstart in this security run at the time of the audit finding.
+- Run 51088693236: Python, GeoTIFF, C++17, and Docker jobs passed. The security audit failed only because CVE-2026-137940 is reported for Pillow 13.0.0; the local editable distribution was correctly skipped. A one-advisory temporary ignore has been added on the development branch; hosted verification is pending.
+- Standard Python jobs passed lint, tests, compile, and README quickstart in run 51088693236. New channel-diagnostic unit and CLI tests were added after that run; current branch CI is pending.
 
 ## Outstanding
 

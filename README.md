@@ -15,6 +15,7 @@ SHIELD is a local, reproducible baseline for comparing pre-event and post-event 
 - Count changed pixels using a configurable threshold.
 - Exclude cloud, shadow, or no-data areas using optional user-supplied valid-pixel masks.
 - Summarize change percentage globally and by fixed-size image tiles, with valid coverage per tile.
+- Report per-channel RGB mean, 95th-percentile, and maximum absolute differences over valid pixels.
 - Generate a transparent PNG layer or a georeferenced single-band GeoTIFF change mask.
 - Write a machine-readable JSON report atomically.
 - Reject unreadable images, mismatched dimensions or geospatial grids, invalid settings, empty masks, and unsafe output-path collisions.
@@ -106,7 +107,7 @@ GeoTIFF output is a single-band Byte raster on the post-event image grid. Values
 
 A PNG or GeoTIFF mask must have the same dimensions as the input images. A grayscale pixel value greater than zero means include the pixel; black pixels are ignored. Use a separately prepared mask to exclude clouds, shadows, water, image borders, or other no-data regions. SHIELD does not generate or validate mask quality automatically.
 
-The report includes analyzed pixels, excluded pixels, total pixels, valid coverage percentage, and per-tile valid coverage. Tile change percentages use valid pixels as the denominator. A tile with no valid pixels is marked no_valid_pixels instead of reporting a misleading zero change.
+The report includes analyzed pixels, excluded pixels, total pixels, valid coverage percentage, per-tile valid coverage, and per-channel RGB difference diagnostics. Each channel reports mean, 95th-percentile, and maximum absolute difference over the valid-pixel set. Tile change percentages use valid pixels as the denominator. A tile with no valid pixels is marked no_valid_pixels instead of reporting a misleading zero change.
 
 A pixel is counted as changed when its mean absolute RGB channel difference is greater than or equal to the configured threshold. The global and tile screening bands are: under 1% (no change detected), 1-5% (low), 5-20% (moderate), and 20% or more (high). These are triage bands, not validated damage classes.
 
