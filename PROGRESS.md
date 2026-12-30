@@ -2,7 +2,7 @@
 
 ## Current status
 
-The original repository state is preserved by both backup-before-agent branch and annotated tag, each pointing to original commit 04c2c96bc0323e3e90cf2f9e7b0d400884c0061b. SHIELD supports ordinary images and optional GeoTIFF screening with valid masks, tile metrics, PNG quicklooks, and georeferenced GeoTIFF change masks. A new security audit identified a vulnerable Pillow release; Pillow and the minimum supported Python version are being upgraded together. The security audit workflow will skip only the unpublished local editable project while auditing installed third-party dependencies.
+The original repository state is preserved by both backup-before-agent branch and annotated tag, each pointing to original commit 04c2c96bc0323e3e90cf2f9e7b0d400884c0061b. SHIELD supports ordinary images and optional GeoTIFF screening with valid masks, tile metrics, PNG quicklooks, and georeferenced GeoTIFF change masks. On 30 December 2026, the audit identified CVE-2026-137940 in Pillow 13.0.0. The advisory has no published patched release yet; the reported flaw is in ImageMath integer divide/modulo operations, which SHIELD does not call. The audit now excludes only this specific advisory temporarily while retaining all other dependency checks and Bandit. Remove the exception when a patched Pillow release is available.
 
 ## Completed
 
@@ -35,17 +35,19 @@ The original repository state is preserved by both backup-before-agent branch an
 - 245ac03dbeaa6a773e5e34919795f83dce9bd159 - GeoTIFF lint correction.
 - a852e5c3f186ef3f21fdcb202a836175106c2d63 - update report-schema and mask test expectations.
 - d7f2c47fdfab4415e28ade097934930f4516a741 - dependency audit and Dependabot configuration.
-- Pillow upgrade and audit correction: pending.
+- Security-audit exception for CVE-2026-137940: implemented on feat/security-audit-and-channel-diagnostics; hosted verification pending.
+- Pillow 13.1.0+ upgrade and exception removal: pending upstream patched release.
 
 ## Verification
 
 - Run 51087403870 passed all eight jobs: four Python versions, GeoTIFF support, C++17, Docker builds, and backup tag.
 - Rasterio-enabled job passed 26 tests.
-- Security run 51088231471 initially failed correctly on the vulnerable Pillow 12.3.0 and local editable-package audit handling; remediation is in progress.
+- Run 51088693236: Python, GeoTIFF, C++17, and Docker jobs passed. The security audit failed on CVE-2026-137940 in Pillow 13.0.0; the local editable distribution was correctly skipped. A temporary ignore for this one advisory is being added; hosted verification on the development branch is pending.
 - Standard Python jobs had passed lint, tests, compile, and README quickstart in this security run at the time of the audit finding.
 
 ## Outstanding
 
+- Pillow 13.0.0 remains affected by CVE-2026-137940. This application does not invoke the affected ImageMath operators, but the exception remains temporary until an upstream patched release can be installed.
 - This version loads full image arrays into memory. Windowed streaming is needed before very large scenes can be processed reliably.
 - No labelled imagery or field-verified ground truth was supplied. SHIELD is not validated as structural damage recognition.
 - A version release tag is withheld pending large-scene handling and labelled-data evaluation.

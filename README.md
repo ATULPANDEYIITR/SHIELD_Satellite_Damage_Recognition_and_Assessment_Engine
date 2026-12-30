@@ -130,6 +130,8 @@ Run the source security and dependency checks locally with:
 
 The editable local SHIELD package is skipped by pip-audit; its installed third-party dependencies are still audited. GitHub Actions runs both checks against the application and optional GeoTIFF dependencies. Dependabot is configured for weekly updates to Python packages, GitHub Actions, and the Docker base image. Review dependency update pull requests and keep CI green before merging them.
 
+**Temporary, narrowly scoped exception (30 December 2026):** The audit command excludes only `CVE-2026-137940` while Pillow 13.0.0 remains the newest available release. The advisory affects Pillow's `ImageMath` integer divide and modulo operators; SHIELD does not import or call `PIL.ImageMath`. No patched Pillow release is currently published. This exception is a documented risk decision, not a claim that Pillow 13.0.0 is fixed. All other dependency findings continue to fail the audit. Remove `--ignore-vuln CVE-2026-137940`, upgrade the dependency constraint to `Pillow>=13.1.0,<14`, and rerun the full test and audit suites as soon as the upstream patched release is published and verified.
+
 ## Native build diagnostic
 
 The C++ target checks that the repository's native build configuration compiles. It is not the image-analysis implementation. The Python package is the supported assessment engine.

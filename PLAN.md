@@ -21,7 +21,8 @@ Deliver a reproducible, local tool for preliminary change screening between co-r
 - [x] Add a non-root Docker execution configuration for base and GeoTIFF-enabled images.
 - [x] Verify fresh GitHub checkouts can install and run the README quickstart.
 - [x] Upgrade Pillow to a security-fixed release and align the supported Python versions.
-- [ ] Verify dependency and source security audit jobs pass on the committed branch.
+- [ ] Verify dependency and source security audit jobs pass on the development branch with only the documented, temporary Pillow advisory exception.
+- [ ] Upgrade to a verified Pillow 13.1.0-or-newer patched release and remove the temporary audit exception.
 - [x] Preserve the original repository state on backup-before-agent branch and annotated tag.
 - [ ] Implement windowed/streaming processing for very large satellite scenes.
 - [ ] Perform a real-world evaluation against labelled imagery before making any damage-recognition claims.
