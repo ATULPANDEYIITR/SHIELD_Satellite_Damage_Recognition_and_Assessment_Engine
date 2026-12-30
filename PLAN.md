@@ -9,7 +9,7 @@ Deliver a reproducible, local tool for preliminary change screening between co-r
 - [x] Provide an installable Python package and command-line entry point.
 - [x] Load supported raster images safely, apply EXIF orientation, and validate dimensions.
 - [x] Calculate global pixel-change metrics and bounded tile summaries.
-- [x] Report per-channel RGB difference diagnostics over valid pixels.
+- [x] Report per-channel RGB difference diagnostics globally and within each valid-pixel tile.
 - [x] Support optional valid-pixel masks and report coverage-adjusted metrics.
 - [x] Produce an optional transparent PNG quicklook of detected changes.
 - [x] Validate command-line settings and reject unsafe input/output path collisions.
@@ -33,7 +33,7 @@ Deliver a reproducible, local tool for preliminary change screening between co-r
 
 1. **Core assessment:** deterministic RGB difference, input checks, global and tile metrics. Completed.
 2. **Quality controls:** unit tests, CLI validation, bounded tile output, atomic report writing. Completed.
-3. **Usability:** valid-pixel masking, coverage reporting, transparent PNG quicklook, GeoTIFF output, and per-channel RGB diagnostics. Core tests added; development-branch CI verification pending.
+3. **Usability:** valid-pixel masking, coverage reporting, transparent PNG quicklook, GeoTIFF output, and global/tile per-channel RGB diagnostics. Development-branch CI verification pending.
 4. **Build and delivery:** Python packaging, CMake diagnostic, base and GeoTIFF Docker builds, CI, README quickstart, backup tag, dependency and source security checks. Security audit verification pending.
 5. **Release readiness:** windowed large-scene processing, labelled-data evaluation, and a version release tag after validation. Not complete.
 

@@ -10,7 +10,7 @@ The original repository state is preserved by both backup-before-agent branch an
 - Inspected source files, configuration, history, issues, pull requests, and workflows.
 - Added installable Python package, image-change screening, JSON reports, CLI, input validation, atomic output, and generated-image tests.
 - Added optional valid-pixel masks, coverage-adjusted metrics, transparent PNG overlays, and output-path protections.
-- Added valid-pixel-aware red, green, and blue mean, 95th-percentile, and maximum absolute difference diagnostics, with report schema 1.3 and unit/CLI coverage.
+- Added valid-pixel-aware red, green, and blue mean, 95th-percentile, and maximum absolute difference diagnostics globally and per tile; empty tiles return null values. Report schema is 1.4 with unit/CLI coverage.
 - Added optional Rasterio GeoTIFF handling, CRS/transform verification, RGB-band selection, source NoData masks, and georeferenced change-mask output.
 - Added complete README setup, usage, troubleshooting, security, and known-limit documentation.
 - Added non-root Docker builds for the base and GeoTIFF-enabled variants.
@@ -37,7 +37,9 @@ The original repository state is preserved by both backup-before-agent branch an
 - a852e5c3f186ef3f21fdcb202a836175106c2d63 - update report-schema and mask test expectations.
 - d7f2c47fdfab4415e28ade097934930f4516a741 - dependency audit and Dependabot configuration.
 - Security-audit exception for CVE-2026-137940: implemented on feat/security-audit-and-channel-diagnostics; hosted verification pending.
-- e2527e686c23c7bb2daa4420280860a72408175b - per-channel RGB change diagnostics and report schema 1.3.
+- e2527e686c23c7bb2daa4420280860a72408175b - global per-channel RGB change diagnostics and report schema 1.3.
+- d3732f6ba524852b49aafa5f3e886a2d5270bc28 - tile-level RGB diagnostics and explicit null metrics for tiles without valid pixels.
+- 2e468e1800712d8538456a3e372a71307a8a73e4 - report schema 1.4 for tile diagnostics.
 - Pillow 13.1.0+ upgrade and exception removal: pending upstream patched release.
 
 ## Verification
@@ -45,7 +47,7 @@ The original repository state is preserved by both backup-before-agent branch an
 - Run 51087403870 passed all eight jobs: four Python versions, GeoTIFF support, C++17, Docker builds, and backup tag.
 - Rasterio-enabled job passed 26 tests.
 - Run 51088693236: Python, GeoTIFF, C++17, and Docker jobs passed. The security audit failed only because CVE-2026-137940 is reported for Pillow 13.0.0; the local editable distribution was correctly skipped. A one-advisory temporary ignore has been added on the development branch; hosted verification is pending.
-- Standard Python jobs passed lint, tests, compile, and README quickstart in run 51088693236. New channel-diagnostic unit and CLI tests were added after that run; current branch CI is pending.
+- Standard Python jobs passed lint, tests, compile, and README quickstart in run 51088693236. The first PR CI run 52675166253 passed Python 3.11-3.13, GeoTIFF, C++17, both Docker images, dependency audit with the single documented Pillow CVE exception, and Bandit. Subsequent tile-level diagnostics and schema 1.4 changes are awaiting the next hosted CI run.
 
 ## Outstanding
 

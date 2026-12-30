@@ -15,7 +15,7 @@ All notable project changes are recorded here. The project is currently in its i
 - Configurable 1-based RGB band selection and shared source-value scaling.
 - Source NoData handling and georeferenced GeoTIFF change-mask output.
 - JSON report output with atomic file replacement.
-- Per-channel red, green, and blue mean, 95th-percentile, and maximum absolute difference metrics over valid pixels (report schema 1.3).
+- Per-channel red, green, and blue mean, 95th-percentile, and maximum absolute difference metrics globally and per tile over valid pixels; empty tiles use null metrics (report schema 1.4).
 - Python package and command-line interface.
 - Unit and CLI tests for image comparison, masking, PNG output, validation, and report writing.
 - Geospatial tests for CRS, transforms, band selection, masks, and GeoTIFF output.
