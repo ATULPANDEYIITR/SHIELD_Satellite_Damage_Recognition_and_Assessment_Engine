@@ -313,6 +313,8 @@ def _screening_level(changed_fraction: float) -> str:
 
 
 def _tile_results(
+    before: np.ndarray,
+    after: np.ndarray,
     changed_mask: np.ndarray,
     valid_mask: np.ndarray,
     tile_size: int,
@@ -329,6 +331,8 @@ def _tile_results(
         for x in range(0, width, tile_size):
             tile_valid = valid_mask[y : y + tile_size, x : x + tile_size]
             tile_changed = changed_mask[y : y + tile_size, x : x + tile_size]
+            tile_before = before[y : y + tile_size, x : x + tile_size]
+            tile_after = after[y : y + tile_size, x : x + tile_size]
             total = int(tile_valid.size)
             valid_pixels = int(np.count_nonzero(tile_valid))
             changed_pixels = int(np.count_nonzero(tile_changed))
@@ -360,6 +364,9 @@ def _tile_results(
                         round(percentage, 4) if percentage is not None else None
                     ),
                     "screening_level": level,
+                    "channel_diagnostics": _channel_diagnostics(
+                        tile_before, tile_after, tile_valid
+                    ),
                 }
             )
     return results
@@ -371,13 +378,20 @@ def _channel_diagnostics(
     valid_mask: np.ndarray,
 ) -> dict[str, dict[str, float | int]]:
     """Summarize RGB channel differences over pixels included in the assessment."""
-    diagnostics: dict[str, dict[str, float | int]] = {}
+    diagnostics: dict[str, dict[str, float | int | None]] = {}
     for channel_index, channel_name in enumerate(("red", "green", "blue")):
         channel_difference = np.abs(
             before[:, :, channel_index].astype(np.int16)
             - after[:, :, channel_index].astype(np.int16)
         )
         values = channel_difference[valid_mask]
+        if values.size == 0:
+            diagnostics[channel_name] = {
+                "mean_absolute_difference": None,
+                "p95_absolute_difference": None,
+                "max_absolute_difference": None,
+            }
+            continue
         diagnostics[channel_name] = {
             "mean_absolute_difference": round(float(np.mean(values, dtype=np.float64)), 4),
             "p95_absolute_difference": round(float(np.percentile(values, 95)), 4),
@@ -467,7 +481,11 @@ def assess_images(
             ),
         },
         "tiles": _tile_results(
-            comparison.changed_mask, comparison.valid_mask, settings.tile_size
+            comparison.before,
+            comparison.after,
+            comparison.changed_mask,
+            comparison.valid_mask,
+            settings.tile_size,
         ),
         "interpretation": (
             "A changed pixel indicates an observed RGB difference between the supplied images. "

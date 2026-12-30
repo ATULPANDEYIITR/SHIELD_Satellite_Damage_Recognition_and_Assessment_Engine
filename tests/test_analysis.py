@@ -160,6 +160,14 @@ def test_empty_tile_is_marked_without_valid_pixels(tmp_path):
     assert result["tiles"][0]["screening_level"] == "high_change"
     assert result["tiles"][1]["screening_level"] == "no_valid_pixels"
     assert result["tiles"][1]["changed_fraction"] is None
+    assert result["tiles"][1]["channel_diagnostics"] == {
+        channel: {
+            "mean_absolute_difference": None,
+            "p95_absolute_difference": None,
+            "max_absolute_difference": None,
+        }
+        for channel in ("red", "green", "blue")
+    }
 
 
 def test_change_map_is_transparent_except_for_changed_pixels(tmp_path):
@@ -224,3 +232,26 @@ def test_channel_diagnostics_are_computed_only_from_valid_pixels(tmp_path):
         "max_absolute_difference": 0,
     }
     assert channels["blue"] == channels["green"]
+
+
+
+def test_tile_channel_diagnostics_localize_rgb_change(tmp_path):
+    before_pixels = np.zeros((16, 32, 3), dtype=np.uint8)
+    after_pixels = before_pixels.copy()
+    after_pixels[:, :16, 0] = 200
+    after_pixels[:, 16:, 1] = 100
+    before, after = tmp_path / "before.png", tmp_path / "after.png"
+    save_image(before, before_pixels)
+    save_image(after, after_pixels)
+
+    result = assess_images(
+        before,
+        after,
+        AnalysisConfig(pixel_threshold=30, tile_size=16),
+    )
+    left, right = result["tiles"]
+
+    assert left["channel_diagnostics"]["red"]["mean_absolute_difference"] == 200.0
+    assert left["channel_diagnostics"]["green"]["mean_absolute_difference"] == 0.0
+    assert right["channel_diagnostics"]["red"]["mean_absolute_difference"] == 0.0
+    assert right["channel_diagnostics"]["green"]["mean_absolute_difference"] == 100.0
