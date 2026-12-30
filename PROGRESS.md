@@ -2,7 +2,7 @@
 
 ## Current status
 
-The original repository state is preserved by both backup-before-agent branch and annotated tag, each pointing to original commit 04c2c96bc0323e3e90cf2f9e7b0d400884c0061b. SHIELD supports ordinary images and optional GeoTIFF screening with valid masks, tile metrics, PNG quicklooks, georeferenced GeoTIFF change masks, and per-channel RGB diagnostics in report schema 1.3. On 30 December 2026, the audit identified CVE-2026-137940 in Pillow 13.0.0. The advisory has no published patched release yet; the reported flaw is in ImageMath integer divide/modulo operations, which SHIELD does not call. The audit now excludes only this specific advisory temporarily while retaining all other dependency checks and Bandit. Remove the exception when a patched Pillow release is available.
+The original repository state is preserved by both backup-before-agent branch and annotated tag, each pointing to original commit 04c2c96bc0323e3e90cf2f9e7b0d400884c0061b. SHIELD supports ordinary images and optional GeoTIFF screening with valid masks, tile metrics, PNG quicklooks, georeferenced GeoTIFF change masks, and global/tile per-channel RGB diagnostics in report schema 1.4. On 30 December 2026, the audit identified CVE-2026-137940 in Pillow 13.0.0. The advisory has no published patched release yet; the reported flaw is in ImageMath integer divide/modulo operations, which SHIELD does not call. The audit now excludes only this specific advisory temporarily while retaining all other dependency checks and Bandit. Remove the exception when a patched Pillow release is available.
 
 ## Completed
 
@@ -36,18 +36,23 @@ The original repository state is preserved by both backup-before-agent branch an
 - 245ac03dbeaa6a773e5e34919795f83dce9bd159 - GeoTIFF lint correction.
 - a852e5c3f186ef3f21fdcb202a836175106c2d63 - update report-schema and mask test expectations.
 - d7f2c47fdfab4415e28ade097934930f4516a741 - dependency audit and Dependabot configuration.
-- Security-audit exception for CVE-2026-137940: implemented on feat/security-audit-and-channel-diagnostics; hosted verification pending.
+- ea16df7917e32a0590f552eb97ebeb1ec33a995a - security: scope temporary Pillow advisory exception.
 - e2527e686c23c7bb2daa4420280860a72408175b - global per-channel RGB change diagnostics and report schema 1.3.
+- dc5672c6a996874547844a15f16baa55d0b2a969 - document channel diagnostics and temporary audit exception.
 - d3732f6ba524852b49aafa5f3e886a2d5270bc28 - tile-level RGB diagnostics and explicit null metrics for tiles without valid pixels.
 - 2e468e1800712d8538456a3e372a71307a8a73e4 - report schema 1.4 for tile diagnostics.
+- 10b617e23dd464bf0d0d12cca0743e3aaef56f12 - document tile-level channel diagnostics.
 - Pillow 13.1.0+ upgrade and exception removal: pending upstream patched release.
 
 ## Verification
 
 - Run 51087403870 passed all eight jobs: four Python versions, GeoTIFF support, C++17, Docker builds, and backup tag.
 - Rasterio-enabled job passed 26 tests.
-- Run 51088693236: Python, GeoTIFF, C++17, and Docker jobs passed. The security audit failed only because CVE-2026-137940 is reported for Pillow 13.0.0; the local editable distribution was correctly skipped. A one-advisory temporary ignore has been added on the development branch; hosted verification is pending.
-- Standard Python jobs passed lint, tests, compile, and README quickstart in run 51088693236. The first PR CI run 52675166253 passed Python 3.11-3.13, GeoTIFF, C++17, both Docker images, dependency audit with the single documented Pillow CVE exception, and Bandit. Subsequent tile-level diagnostics and schema 1.4 changes are awaiting the next hosted CI run.
+- Run 52675166253 passed all seven validation jobs for the first enhancement set: Python 3.11-3.13, GeoTIFF, dependency audit with the one documented Pillow CVE exception, Bandit, C++17, and both Docker images.
+- Run 52675384623 passed all seven validation jobs for tile-level RGB diagnostics. Python 3.11: 22 passed, 1 skipped; GeoTIFF suite: 28 passed. Ruff, compile, README quickstart, dependency audit, Bandit, C++17, and both Docker images passed.
+- Run 52675425776 passed all seven validation jobs for report schema 1.4.
+- Run 52675494280 passed all seven validation jobs on the documented final enhancement branch head 10b617e23dd464bf0d0d12cca0743e3aaef56f12; the backup-tag job was skipped as designed for a non-main branch.
+- Earlier main-branch run 51088693236 exposed CVE-2026-137940 in Pillow 13.0.0. The feature branch keeps this one advisory explicitly ignored only; all other dependency audit findings remain blocking.
 
 ## Outstanding
 
