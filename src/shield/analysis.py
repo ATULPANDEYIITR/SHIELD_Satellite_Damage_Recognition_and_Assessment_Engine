@@ -438,7 +438,7 @@ def assess_images(
         }
 
     return {
-        "schema_version": "1.3",
+        "schema_version": "1.4",
         "engine": "SHIELD",
         "assessment_type": "pre_post_image_change_screening",
         "method": "mean_absolute_rgb_pixel_difference",

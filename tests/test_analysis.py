@@ -220,7 +220,7 @@ def test_channel_diagnostics_are_computed_only_from_valid_pixels(tmp_path):
     result = assess_images(before, after, valid_mask_path=mask_path)
     channels = result["summary"]["channel_diagnostics"]
 
-    assert result["schema_version"] == "1.3"
+    assert result["schema_version"] == "1.4"
     assert channels["red"] == {
         "mean_absolute_difference": 255.0,
         "p95_absolute_difference": 255.0,
